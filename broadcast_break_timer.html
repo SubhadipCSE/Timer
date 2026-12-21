@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Broadcast Break Screen</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;0,900;1,900&display=swap" rel="stylesheet">
+<style>
+:root{--a:#f4c45e;--font:'Barlow Condensed','Bahnschrift','Arial Narrow',Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#03070f;color:#fff;font-family:var(--font)}
+#app{display:flex;width:100%;height:100%}
+#panel{width:320px;flex:none;overflow:auto;background:#08111f;border-right:1px solid #fff2;padding:18px;font-family:Arial,sans-serif;font-size:12px}
+#panel h1{font-size:18px;color:var(--a)}
+#panel label{display:block;margin:12px 0 5px;color:#aebdd0;font-weight:700}
+input,select,button{width:100%;font:inherit;padding:9px;border-radius:7px;border:1px solid #2a415d;background:#11243c;color:#fff}
+button{cursor:pointer;font-weight:700}button:hover{border-color:var(--a);color:var(--a)}
+button.main{background:var(--a);color:#08111f;border:0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:7px}
+.note{color:#8598b0;line-height:1.6;margin-top:12px}
+body.obs #panel{display:none}
+#viewport{flex:1;position:relative;overflow:hidden;min-width:0;min-height:0}
+#stage{position:absolute;width:1920px;height:1080px;left:50%;top:50%;transform-origin:center;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#17365c 0,#0a1830 40%,#03070f 80%)}
+canvas{position:absolute;inset:0;width:1920px;height:1080px}
+#floor{position:absolute;left:-600px;right:-600px;bottom:-190px;height:520px;transform:perspective(520px) rotateX(62deg);background-image:linear-gradient(var(--a) 2px,transparent 2px),linear-gradient(90deg,var(--a) 2px,transparent 2px);background-size:110px 110px;opacity:.16;animation:floor 2.4s linear infinite;mask-image:linear-gradient(transparent,#000 70%)}
+@keyframes floor{to{background-position:0 110px,0 0}}
+.ring{position:absolute;left:960px;top:560px;border-radius:50%;translate:-50% -50%;animation:spin 30s linear infinite}
+.r1{width:1500px;height:1500px;border:2px dashed var(--a);opacity:.1}
+.r2{width:1180px;height:1180px;background:conic-gradient(transparent 0 70%,var(--a) 95%,transparent);mask:radial-gradient(circle,transparent 586px,#000 587px);opacity:.55;animation-duration:9s}
+.r3{width:1320px;height:1320px;background:conic-gradient(transparent 0 75%,#4ea8ff 97%,transparent);mask:radial-gradient(circle,transparent 657px,#000 658px);opacity:.4;animation:spin 14s linear infinite reverse}
+@keyframes spin{to{rotate:360deg}}
+.content{position:absolute;inset:0;text-align:center}
+.top{position:absolute;top:58px;left:0;right:0;display:flex;justify-content:center}
+.pill{display:flex;align-items:center;gap:18px;padding:12px 38px;border:1px solid #fff3;background:#ffffff0d;border-radius:60px;font-size:27px;letter-spacing:.3em;font-weight:800;animation:drop .9s .3s cubic-bezier(.2,1.4,.4,1) both}
+.dot{width:18px;height:18px;border-radius:50%;background:#ff4455;animation:live 1.4s infinite}
+@keyframes live{0%{box-shadow:0 0 0 0 #f459}100%{box-shadow:0 0 0 22px #f450}}
+@keyframes drop{from{opacity:0;transform:translateY(-90px)}}
+#brand{position:absolute;top:164px;left:0;right:0;font-size:46px;font-weight:800;letter-spacing:.42em;color:var(--a);text-transform:uppercase;animation:track 1.2s .5s both}
+@keyframes track{from{opacity:0;letter-spacing:1.1em}}
+#headline{position:absolute;top:240px;left:60px;right:60px;height:170px;display:flex;align-items:center;justify-content:center;white-space:nowrap;font-size:158px;font-weight:900;font-style:italic;text-transform:uppercase;perspective:900px}
+.word{display:inline-block;margin:0 .13em}
+.ch{display:inline-block;padding:0 .02em;background:linear-gradient(110deg,#fff 35%,var(--a) 48%,#fff 61%);background-size:1920px 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 10px 18px #000b);animation:chIn .8s cubic-bezier(.2,1.5,.35,1) both,shine 4.5s linear infinite}
+@keyframes chIn{from{opacity:0;transform:translateY(110px) rotateX(-100deg) scale(1.6)}}
+@keyframes shine{from{background-position:1920px 0}to{background-position:0 0}}
+#message{position:absolute;top:425px;left:100px;right:100px;font-size:40px;font-weight:600;letter-spacing:.24em;color:#bfd0e6;text-transform:uppercase;animation:wipe 1s .9s both}
+@keyframes wipe{from{clip-path:inset(0 50%);opacity:0}to{clip-path:inset(0 0)}}
+#timer{position:absolute;top:500px;left:0;right:0;height:310px;display:flex;justify-content:center;align-items:center;gap:10px;animation:zoom 1s .7s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes zoom{from{opacity:0;transform:scale(.4)}}
+.card{position:relative;width:190px;height:290px;overflow:hidden;border-radius:24px;border:1px solid #fff2;background:linear-gradient(#1b3254 0 49.6%,#02060d 49.6% 50.4%,#10213b 50.4%);box-shadow:0 25px 50px #0009,inset 0 1px #fff4}
+.card span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:275px;font-weight:900;line-height:1}
+.card .in{animation:in .55s cubic-bezier(.2,1.2,.4,1) both}.card .out{animation:out .55s ease-in both}
+@keyframes in{from{transform:translateY(-100%) rotateX(80deg);opacity:0}}
+@keyframes out{to{transform:translateY(100%) rotateX(-80deg);opacity:0}}
+.colon{font-size:230px;font-weight:900;color:var(--a);width:70px;transform:translateY(-14px);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+#track{position:absolute;top:858px;left:460px;width:1000px;height:10px;border-radius:9px;background:#fff2}
+#fill{height:100%;width:100%;border-radius:9px;background:linear-gradient(90deg,transparent,var(--a));box-shadow:0 0 24px var(--a)}
+#ball{position:absolute;top:-13px;left:100%;width:36px;height:36px;margin-left:-18px;border-radius:50%;background:radial-gradient(circle,#fff 25%,var(--a) 60%,transparent 72%);box-shadow:0 0 34px 8px var(--a)}
+#ticker{position:absolute;bottom:0;left:0;right:0;height:92px;display:flex;background:#02060ddd;border-top:3px solid var(--a);animation:rise .8s 1s both}
+@keyframes rise{from{transform:translateY(100%)}}
+#tag{flex:none;z-index:2;background:var(--a);color:#07101d;font-size:38px;font-weight:900;font-style:italic;padding:0 60px 0 44px;display:flex;align-items:center;clip-path:polygon(0 0,100% 0,calc(100% - 30px) 100%,0 100%)}
+#move{display:flex;align-items:center;white-space:nowrap;font-size:34px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;animation:marq 24s linear infinite;width:max-content}
+#move span{padding-right:70px}
+@keyframes marq{to{transform:translateX(-50%)}}
+#wipe{position:absolute;inset:0;pointer-events:none}
+#wipe i{position:absolute;top:-10%;height:120%;width:760px;transform:translateX(-1500px) skewX(-18deg)}
+#wipe.go i{animation:sting 1.25s cubic-bezier(.7,0,.3,1) both}
+#wipe i:nth-child(1){background:var(--a)}#wipe i:nth-child(2){background:#fff;animation-delay:.09s!important}#wipe i:nth-child(3){background:#0d2344;animation-delay:.18s!important}
+@keyframes sting{from{transform:translateX(-1200px) skewX(-18deg)}to{transform:translateX(2500px) skewX(-18deg)}}
+.urgent #timer .card span{color:#ff6470}.urgent #timer{animation:beat 1s infinite}
+@keyframes beat{12%{transform:scale(1.07)}35%{transform:scale(1)}}
+.paused #timer{opacity:.6}
+#mini{display:none;position:absolute;align-items:stretch;border-radius:14px;overflow:hidden;font-style:italic;font-weight:900;box-shadow:0 10px 30px #0008;animation:miniIn .7s cubic-bezier(.2,1.3,.4,1) both}
+#mini b{display:flex;align-items:center;gap:14px;background:#08111fee;padding:0 24px;font-size:34px;letter-spacing:.08em;text-transform:uppercase}
+#mini b .dot{width:14px;height:14px}
+#miniT{background:var(--a);color:#07101d;padding:4px 26px;font-size:66px;line-height:1.15;min-width:200px;text-align:center;font-variant-numeric:tabular-nums}
+#mini.tr{top:50px;right:60px}#mini.tl{top:50px;left:60px}#mini.br{bottom:50px;right:60px}#mini.bl{bottom:50px;left:60px}
+@keyframes miniIn{from{opacity:0;transform:translateY(-30px) scale(.8)}}
+#stage.mini{background:none}#stage.mini>:not(#mini){display:none}#stage.mini #mini{display:flex}
+#stage.mini.urgent #miniT{background:#e5293e;color:#fff;animation:beat 1s infinite}#stage.mini.paused #mini{opacity:.65}
+body.obs.clear,html.clear{background:transparent}
+</style>
+</head>
+<body>
+<div id="app">
+<aside id="panel">
+ <h1>Break Screen Studio</h1>
+ <div id="link" style="margin-top:8px;font-weight:700"></div>
+ <label>Screen type</label><select id="view"><option value="full">Full break screen</option><option value="mini">Small corner timer (TV style)</option></select>
+ <label>Small timer position</label><select id="pos"><option value="tr">Top right</option><option value="tl">Top left</option><option value="br">Bottom right</option><option value="bl">Bottom left</option></select>
+ <label>Small timer text</label><input id="labelIn" maxlength="24">
+ <label>Channel / Event</label><input id="brandIn" maxlength="42">
+ <label>Break preset</label><select id="mode">
+  <option value="break">We'll Be Right Back</option><option value="interval">Interval</option><option value="lunch">Lunch Break</option><option value="tea">Tea Break</option><option value="soon">Starting Soon</option><option value="coming">Coming Up Next</option><option value="ended">Thanks For Watching</option><option value="custom">Custom Message</option></select>
+ <label>Main heading</label><input id="headIn" maxlength="55">
+ <label>Subheading</label><input id="msgIn" maxlength="90">
+ <label>Countdown (minute / second)</label><div class="row"><input id="min" type="number" min="0" max="99"><input id="sec" type="number" min="0" max="59"></div>
+ <div class="row3"><button data-t="60">1 MIN</button><button data-t="180">3 MIN</button><button data-t="300">5 MIN</button><button data-t="600">10 MIN</button><button data-t="900">15 MIN</button><button data-t="1800">30 MIN</button></div>
+ <label>Accent theme</label><select id="theme"><option value="f4c45e">Championship Gold</option><option value="42d6c4">Stadium Teal</option><option value="55a7ff">Broadcast Blue</option><option value="ff5f70">Power Red</option><option value="ffffff">Pure White</option></select>
+ <label>At zero</label><select id="end"><option value="resume">WE'RE BACK</option><option value="finished">BREAK TIME OVER</option><option value="keep">Keep current heading</option></select>
+ <div class="row"><button class="main" id="start">START</button><button id="pause">PAUSE</button><button id="reset">RESET</button><button id="full">FULLSCREEN</button></div>
+ <div class="row"><button id="sound">END ALERT: OFF</button><button id="replay">REPLAY INTRO</button></div>
+ <div class="row"><button class="main" id="copy" style="grid-column:1/-1">COPY OBS URL</button></div>
+ <input id="url" readonly style="margin-top:7px">
+ <p class="note">Live control: OBS > Docks > Custom Browser Docks, add this page with ?control=1. Changes there reach the screen instantly.<br>In OBS "Interact": Space = start/pause, R = reset.</p>
+</aside>
+<div id="viewport">
+<div id="stage">
+ <canvas id="bg" width="1920" height="1080"></canvas>
+ <div id="floor"></div><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+ <div id="mini" class="tr"><b><i class="dot"></i><span id="miniL"></span></b><div id="miniT"></div></div>
+ <div class="content">
+  <div class="top"><div class="pill"><i class="dot"></i>LIVE BROADCAST • SHORT BREAK</div></div>
+  <div id="brand"></div><div id="headline"></div><div id="message"></div>
+  <div id="timer"></div>
+  <div id="track"><div id="fill"></div><div id="ball"></div></div>
+  <div id="ticker"><div id="tag">ON AIR</div><div style="overflow:hidden;flex:1;display:flex"><div id="move"></div></div></div>
+ </div>
+ <canvas id="fx" width="1920" height="1080"></canvas>
+ <div id="wipe"><i></i><i></i><i></i></div>
+</div>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const P={break:["WE'LL BE RIGHT BACK","THE PROGRAMME WILL RESUME SHORTLY"],interval:["INTERVAL","WE'LL BE BACK AFTER THE BREAK"],lunch:["LUNCH BREAK","THE PROGRAMME WILL RESUME SHORTLY"],tea:["TEA BREAK","A SHORT PAUSE, PLEASE STAY WITH US"],soon:["STARTING SOON","PLEASE TAKE YOUR SEATS AND STAY TUNED"],coming:["COMING UP NEXT","PLEASE STAY WITH US"],ended:["THANKS FOR WATCHING","SEE YOU AGAIN SOON"],custom:["YOUR MESSAGE HERE","PLEASE STAY TUNED"]};
+const q=new URLSearchParams(location.search);
+const isObs=q.get('control')!=='1'&&(q.get('obs')==='1'||!!window.obsstudio);
+if(isObs)document.body.classList.add('obs');
+const S={brand:'YOUR LIVE BROADCAST',mode:'break',head:P.break[0],msg:P.break[1],time:300,theme:'f4c45e',end:'resume',sound:'0',view:'full',pos:'tr',label:'BACK IN'};
+const fixedMini=q.get('mini')==='1';
+try{if(!isObs)Object.assign(S,JSON.parse(localStorage.getItem('breakscreen')||'{}'))}catch(e){}
+if(q.get('mode')in P){S.mode=q.get('mode');[S.head,S.msg]=P[S.mode]}
+for(const k of ['brand','head','msg','theme','end','sound','view','pos','label'])if(q.has(k))S[k]=q.get(k);
+if(q.has('time'))S.time=+q.get('time');
+S.time=Math.max(1,Math.min(5999,Math.floor(+S.time)||300));
+let left=S.time,endAt=0,running=false,done=false,ac=null;
+const save=()=>{try{if(!isObs)localStorage.setItem('breakscreen',JSON.stringify(S))}catch(e){}$('url').value=link();send()};
+const bus=window.BroadcastChannel?new BroadcastChannel('breakscreen-live'):null;
+function send(cmd){if(bus&&!isObs)bus.postMessage({S:{...S},cmd})}
+function link(){const u=new URLSearchParams({obs:1,...S});return location.href.split(/[?#]/)[0]+'?'+u}
+
+function headline(text){const h=$('headline');h.innerHTML='';let i=0;
+ for(const w of text.trim().split(/\s+/)){const s=document.createElement('span');s.className='word';
+  const parts=window.Intl&&Intl.Segmenter?[...new Intl.Segmenter().segment(w)].map(x=>x.segment):[...w];
+  const list=/^[\x00-\x7F]*$/.test(w)?parts:[w];
+  for(const c of list){const e=document.createElement('span');e.className='ch';e.textContent=c;e.style.animationDelay=(.55+i++*.045)+'s,'+(-4.5+i*.04)+'s';s.appendChild(e)}
+  h.appendChild(s)}
+ h.style.fontSize='158px';const w=h.scrollWidth;if(w>1800)h.style.fontSize=158*1780/w+'px'}
+function words(){$('brand').textContent=S.brand;$('message').textContent=S.msg;$('tag').textContent=q.get('tag')||'ON AIR';
+ const items=[S.brand,'Live • Stay tuned',S.head,S.msg];
+ const m=$('move');m.innerHTML='';for(let k=0;k<4;k++)for(const t of items){const s=document.createElement('span');s.textContent='◆  '+t;m.appendChild(s)}}
+
+const cards=[];
+(function(){for(let i=0;i<4;i++){if(i===2){const c=document.createElement('div');c.className='colon';c.textContent=':';$('timer').appendChild(c)}
+ const c=document.createElement('div');c.className='card';c.dataset.v='';$('timer').appendChild(c);cards.push(c)}})();
+function digits(){miniText();const n=Math.ceil(left),s=String(Math.floor(n/60)).padStart(2,'0')+String(n%60).padStart(2,'0');
+ cards.forEach((c,i)=>{if(c.dataset.v===s[i])return;const old=c.dataset.v;c.dataset.v=s[i];c.innerHTML='';
+  if(old){const o=document.createElement('span');o.className='out';o.textContent=old;c.appendChild(o)}
+  const e=document.createElement('span');e.className=old?'in':'';e.textContent=s[i];c.appendChild(e)})}
+function bar(){const p=Math.max(0,left/S.time);$('fill').style.width=p*100+'%';$('ball').style.left=p*100+'%';
+ $('stage').classList.toggle('urgent',left<=10&&left>0&&running)}
+
+function start(){if(running)return;if(done)reset();running=true;endAt=performance.now()+left*1000;$('stage').classList.remove('paused')}
+function pause(){if(!running)return;running=false;$('stage').classList.add('paused');$('stage').classList.remove('urgent')}
+function reset(){running=false;done=false;left=S.time;$('stage').classList.remove('paused','urgent');headline(S.head);words();digits();bar();$('min').value=Math.floor(S.time/60);$('sec').value=S.time%60}
+function intro(){const w=$('wipe');w.classList.remove('go');void w.offsetWidth;w.classList.add('go');
+ document.querySelectorAll('.pill,#brand,#message,#timer,#ticker').forEach(e=>{e.style.animation='none';void e.offsetWidth;e.style.animation=''});headline($('headline').textContent===''?S.head:done?endText()[0]:S.head)}
+function endText(){return S.end==='resume'?["WE'RE BACK","THANK YOU FOR STAYING WITH US"]:S.end==='finished'?['BREAK TIME OVER','THE PROGRAMME IS ABOUT TO CONTINUE']:[S.head,S.msg]}
+function finish(){running=false;done=true;miniText();const [h,m]=endText();headline(h);$('message').textContent=m;$('stage').classList.remove('urgent');
+ for(let i=0;i<9;i++)setTimeout(()=>burst(200+Math.random()*1520,140+Math.random()*500),i*330);
+ if(S.sound==='1')beep()}
+function beep(){try{ac=ac||new AudioContext();ac.resume();[0,.22,.44].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+t;o.connect(g);g.connect(ac.destination);o.frequency.value=880;g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(.16,a+.02);g.gain.exponentialRampToValueAtTime(.0001,a+.2);o.start(a);o.stop(a+.21)})}catch(e){}}
+
+const bg=$('bg').getContext('2d'),fx=$('fx').getContext('2d');
+const dust=Array.from({length:130},()=>({x:Math.random()*1920,y:Math.random()*1080,r:Math.random()*2.8+.6,v:Math.random()*.6+.15,p:Math.random()*6.3}));
+let sparks=[];
+function burst(x,y){const cols=['#'+S.theme,'#ffffff','#4ea8ff','#ff5f70'],c=cols[Math.random()*4|0];
+ for(let i=0;i<90;i++){const a=Math.random()*6.283,v=Math.random()*9+2;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c})}}
+let prev=performance.now();
+function frame(now){const dt=Math.min(3,(now-prev)/16.67);prev=now;const t=now/1000;
+ bg.clearRect(0,0,1920,1080);bg.globalCompositeOperation='lighter';
+ [[60,0],[520,1.7],[1400,3.1],[1860,4.4]].forEach(([x,ph],i)=>{const aim=(960-x)*.00045+Math.sin(t*.45+ph)*.32;
+  bg.save();bg.translate(x,-60);bg.rotate(-aim);const g=bg.createLinearGradient(0,0,0,1150);g.addColorStop(0,i%2?'#'+S.theme+'55':'#6fb6ff55');g.addColorStop(1,'#0000');
+  bg.fillStyle=g;bg.beginPath();bg.moveTo(-9,0);bg.lineTo(9,0);bg.lineTo(150,1200);bg.lineTo(-150,1200);bg.fill();bg.restore()});
+ bg.fillStyle='#'+S.theme;
+ for(const d of dust){d.y-=d.v*dt;d.x+=Math.sin(t+d.p)*.3*dt;if(d.y<-5){d.y=1085;d.x=Math.random()*1920}
+  bg.globalAlpha=.25+.55*Math.abs(Math.sin(t*1.3+d.p));bg.beginPath();bg.arc(d.x,d.y,d.r,0,6.3);bg.fill()}
+ bg.globalAlpha=1;
+ fx.clearRect(0,0,1920,1080);
+ sparks=sparks.filter(s=>s.l>0);
+ for(const s of sparks){s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=.12*dt;s.vx*=.985;s.l-=.012*dt;
+  fx.globalAlpha=Math.max(0,s.l);fx.strokeStyle=s.c;fx.lineWidth=4;fx.beginPath();fx.moveTo(s.x,s.y);fx.lineTo(s.x-s.vx*3,s.y-s.vy*3);fx.stroke()}
+ requestAnimationFrame(frame)}
+setInterval(()=>{if(!running)return;left=Math.max(0,(endAt-performance.now())/1000);digits();bar();if(left<=0)finish()},100);
+
+function fit(){const v=$('viewport'),s=Math.min(v.clientWidth/1920,v.clientHeight/1080);$('stage').style.transform=`translate(-50%,-50%) scale(${s})`}
+function layout(){const m=fixedMini||S.view==='mini';$('stage').classList.toggle('mini',m);
+ document.documentElement.classList.toggle('clear',m&&isObs);document.body.classList.toggle('clear',m&&isObs);
+ $('mini').className=S.pos;miniText()}
+function miniText(){const n=Math.ceil(left);$('miniT').textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');$('miniL').textContent=done?"WE'RE BACK":S.label}
+function theme(){layout();document.documentElement.style.setProperty('--a','#'+S.theme)}
+function form(){$('view').value=S.view;$('pos').value=S.pos;$('labelIn').value=S.label;$('brandIn').value=S.brand;$('mode').value=S.mode;$('headIn').value=S.head;$('msgIn').value=S.msg;$('theme').value=S.theme;$('end').value=S.end;$('sound').textContent='END ALERT: '+(S.sound==='1'?'ON':'OFF')}
+function change(){words();if(!done)headline(S.head);save()}
+function setTime(n){S.time=Math.max(1,Math.min(5999,Math.floor(n)||1));reset();save()}
+$('brandIn').oninput=e=>{S.brand=e.target.value;change()};
+$('headIn').oninput=e=>{S.head=e.target.value;change()};
+$('msgIn').oninput=e=>{S.msg=e.target.value;change()};
+$('mode').onchange=e=>{S.mode=e.target.value;[S.head,S.msg]=P[S.mode];form();change()};
+$('theme').onchange=e=>{S.theme=e.target.value;theme();save()};
+$('view').onchange=e=>{S.view=e.target.value;layout();save()};
+$('pos').onchange=e=>{S.pos=e.target.value;layout();save()};
+$('labelIn').oninput=e=>{S.label=e.target.value;miniText();save()};
+$('end').onchange=e=>{S.end=e.target.value;save()};
+$('min').onchange=$('sec').onchange=()=>setTime(+$('min').value*60+ +$('sec').value);
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>setTime(+b.dataset.t));
+$('start').onclick=()=>{start();send('start')};$('pause').onclick=()=>{pause();send('pause')};$('reset').onclick=()=>{reset();send('reset')};$('replay').onclick=()=>{intro();send('replay')};
+/* control panel -> OBS screen live sync */
+if(bus)bus.onmessage=({data})=>{
+ if(!isObs){if(data.ping||data.hello)seen=Date.now();if(data.hello)send();return}
+ if(!data.S)return;
+ const n=data.S,newTime=n.time!==S.time,newText=['brand','head','msg'].some(k=>n[k]!==S[k]),was=running;
+ Object.assign(S,n);theme();
+ if(newTime){reset();if(was)start()}
+ else if(newText){words();if(!done)headline(S.head)}
+ ({start,pause,reset,replay:intro})[data.cmd]?.()};
+$('sound').onclick=()=>{S.sound=S.sound==='1'?'0':'1';form();save();if(S.sound==='1')beep()};
+$('full').onclick=()=>{document.body.classList.add('obs');document.documentElement.requestFullscreen?.();setTimeout(fit,300)};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!isObs)document.body.classList.remove('obs');setTimeout(fit,100)});
+addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;if(e.code==='Space'){e.preventDefault();running?pause():start()}if(e.key.toLowerCase()==='r'){reset();if(isObs)start()}});
+$('copy').onclick=()=>{const u=$('url');u.value=link();u.select();(navigator.clipboard?navigator.clipboard.writeText(u.value):Promise.reject()).catch(()=>document.execCommand('copy'));$('copy').textContent='COPIED';setTimeout(()=>$('copy').textContent='COPY OBS URL',1500)};
+/* with &auto=1: restart the break each time the source goes live */
+addEventListener('obsSourceActiveChanged',e=>{if(q.get('auto')!=='1')return;if(e.detail.active){reset();intro();start()}else pause()});
+addEventListener('resize',fit);
+theme();form();reset();save();fit();intro();requestAnimationFrame(frame);
+if(q.get('auto')==='1')start();
+if(isObs&&bus){const ping=()=>bus.postMessage({ping:1});ping();setInterval(ping,1500)}
+let seen=0;if(!isObs)setInterval(()=>{const ok=Date.now()-seen<4000;$('link').textContent=ok?'● OBS screen connected':'● OBS screen NOT connected';$('link').style.color=ok?'#3ddc84':'#ff6470'},500);
+if(bus&&isObs)bus.postMessage({hello:1});
+</script>
+</body>
+</html>
